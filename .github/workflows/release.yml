@@ -134,7 +134,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-latest
+          # Build at the same glibc baseline used for first-use acceptance.
+          - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             ext: ''
           - os: macos-15-intel
@@ -166,6 +167,7 @@ jobs:
           toolchain: "1.95.0"
 
       - name: Install Rust target
+        shell: bash
         env:
           TARGET: ${{ matrix.target }}
         run: rustup target add "$TARGET"
@@ -186,9 +188,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: target
-          key: ${{ runner.os }}-${{ matrix.target }}-cargo-release-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ matrix.os }}-${{ matrix.target }}-cargo-release-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build release
+        shell: bash
         env:
           TARGET: ${{ matrix.target }}
         run: cargo build --release --target "$TARGET" -p shiplog --locked
@@ -465,7 +468,7 @@ jobs:
       matrix:
         include:
           - name: Linux x86_64
-            os: ubuntu-latest
+            os: ubuntu-22.04
             shell: bash
             target: x86_64-unknown-linux-gnu
           - name: macOS Intel
